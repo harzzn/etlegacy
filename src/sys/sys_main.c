@@ -1276,6 +1276,30 @@ void Sys_SetUpConsoleAndSignals(void)
 	signal(SIGTERM, Sys_SigHandler);
 }
 
+#ifdef __EMSCRIPTEN__
+
+#include <emscripten.h>
+
+static void Sys_EmscriptenFrame(void)
+{
+	Com_Frame();
+}
+
+/**
+ * @brief Main game loop - browser variant.
+ *
+ * The browser owns the event loop: hand Com_Frame to requestAnimationFrame
+ * instead of spinning. emscripten_set_main_loop() unwinds the stack and
+ * never returns (simulate_infinite_loop = 1).
+ */
+static int Sys_GameLoop(void)
+{
+	emscripten_set_main_loop(Sys_EmscriptenFrame, 0, 1);
+	return EXIT_SUCCESS;
+}
+
+#else
+
 /**
  * @brief Main game loop
  */
@@ -1335,6 +1359,8 @@ static int Sys_GameLoop(void)
 #endif /* __clang__ */
 	return return_code;
 }
+
+#endif // __EMSCRIPTEN__
 
 /**
  * @brief SDL_main

@@ -20,6 +20,15 @@ function(etl_enforce_linux_mod_no_undefined target_name)
 	endif()
 endfunction()
 
+# On Emscripten the mods are dlopen-able wasm side modules; the client is
+# built as MAIN_MODULE (see ETLBuildClient.cmake)
+function(etl_emscripten_side_module target_name)
+	if(EMSCRIPTEN)
+		target_compile_options(${target_name} PRIVATE "-sSIDE_MODULE=1")
+		target_link_options(${target_name} PRIVATE "-sSIDE_MODULE=1")
+	endif()
+endfunction()
+
 #
 # cgame
 #
@@ -27,6 +36,7 @@ if(BUILD_CLIENT_MOD)
 	add_library(cgame MODULE ${CGAME_SRC})
 	target_link_libraries(cgame cgame_libraries mod_libraries)
 	etl_enforce_linux_mod_no_undefined(cgame)
+	etl_emscripten_side_module(cgame)
 
 	set_target_properties(cgame
 		PROPERTIES
@@ -48,6 +58,7 @@ if(BUILD_CLIENT_MOD)
 	add_library(ui MODULE ${UI_SRC})
 	target_link_libraries(ui ui_libraries mod_libraries)
 	etl_enforce_linux_mod_no_undefined(ui)
+	etl_emscripten_side_module(ui)
 
 	set_target_properties(ui
 		PROPERTIES

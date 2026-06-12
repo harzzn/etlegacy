@@ -50,15 +50,15 @@ target_link_libraries(etl
 )
 
 if(EMSCRIPTEN)
-	# GL4ES provides desktop GL 1.x/2.x on top of the GLES2 symbols that
-	# Emscripten maps to WebGL2. Must come before Emscripten's own -lGL.
-	set(GL4ES_ROOT "${CMAKE_SOURCE_DIR}/../tools/gl4es" CACHE PATH "Path to gl4es checkout")
+	# gl4es itself is linked (once) via opengl_renderer_libs, see
+	# ETLSetupFeatures.cmake; the client only needs the headers for
+	# sdl_glimp.c's initialize_gl4es() call.
 	target_include_directories(etl PRIVATE "${GL4ES_ROOT}/include")
-	target_link_libraries(etl "${GL4ES_ROOT}/lib/libGL.a")
 	target_compile_definitions(etl PRIVATE USE_GL4ES)
 
 	set_target_properties(etl PROPERTIES SUFFIX ".html")
 	target_link_options(etl PRIVATE
+		"-sMAIN_MODULE=1"
 		"-sFULL_ES2=1"
 		"-sMIN_WEBGL_VERSION=2"
 		"-sMAX_WEBGL_VERSION=2"

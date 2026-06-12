@@ -302,7 +302,13 @@ endif()
 # Get the system architecture
 # Not that this is NOT APPLE because in macos we bundle everything into a single file
 if(NOT APPLE)
-	if(ETL_X86 AND ETL_32BITS)
+	if(EMSCRIPTEN)
+		# must match ARCH_STRING/DLL_EXT in q_platform.h so Sys_GetDLLName
+		# agrees with the built mod module names (cgame.mp.wasm32.wasm)
+		set(ARCH "wasm32")
+		set(BIN_DESCRIBE "(WebAssembly)")
+		set(CMAKE_SHARED_MODULE_SUFFIX ".wasm")
+	elseif(ETL_X86 AND ETL_32BITS)
 		if(WIN32)
 			set(ARCH "x86")
 		else()
@@ -338,6 +344,12 @@ if(NOT APPLE)
 endif()
 
 if(UNIX AND ETL_64BITS)
+	set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
+
+if(EMSCRIPTEN)
+	# the client is a MAIN_MODULE (dlopen-able mod side modules), so all
+	# code linked into it must be PIC
 	set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
 

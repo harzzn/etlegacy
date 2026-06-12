@@ -38,6 +38,10 @@
 #include <SDL2/SDL_vulkan.h>
 #endif
 
+#ifdef __EMSCRIPTEN__
+#include <gl4esinit.h>
+#endif
+
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1041,6 +1045,15 @@ static int GLimp_SetMode(glconfig_t *glConfig, int mode, qboolean fullscreen, qb
 			}
 		}
 
+#ifdef __EMSCRIPTEN__
+		// Request a GLES 3.0 context: Emscripten's SDL maps it to WebGL2
+		// (the build disallows WebGL1 via MIN_WEBGL_VERSION=2). gl4es then
+		// translates the renderer's desktop GL onto it.
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+#endif
+
 		if ((SDL_glContext = SDL_GL_CreateContext(main_window)) == NULL)
 		{
 			Com_Printf("SDL_GL_CreateContext failed: %s\n", SDL_GetError());
@@ -1051,6 +1064,13 @@ static int GLimp_SetMode(glconfig_t *glConfig, int mode, qboolean fullscreen, qb
 		{
 			Com_Printf("SDL_GL_MakeCurrent failed: %s\n", SDL_GetError());
 		}
+
+#ifdef __EMSCRIPTEN__
+		// gl4es is statically linked with NO_LOADER/NO_INIT_CONSTRUCTOR:
+		// feed it the GLES symbol resolver and initialize it before any GL call.
+		set_getprocaddress((void *(*)(const char *))SDL_GL_GetProcAddress);
+		initialize_gl4es();
+#endif
 
 		if (SDL_GL_SetSwapInterval(r_swapInterval->integer) == -1)
 		{
