@@ -61,9 +61,9 @@
 
 #ifdef FEATURE_DBMS
 #include "../db/db_sql.h"
-#include "q_unicode.h"
-
 #endif
+
+#include "q_unicode.h"
 
 // NOTE: if protocol gets bumped please add 84 to the list before 0
 // 2.55 82, 2.56 83, 2.6 84

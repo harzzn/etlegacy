@@ -49,6 +49,28 @@ target_link_libraries(etl
 	os_libraries # Has to go after cURL and SDL
 )
 
+if(EMSCRIPTEN)
+	# GL4ES provides desktop GL 1.x/2.x on top of the GLES2 symbols that
+	# Emscripten maps to WebGL2. Must come before Emscripten's own -lGL.
+	set(GL4ES_ROOT "${CMAKE_SOURCE_DIR}/../tools/gl4es" CACHE PATH "Path to gl4es checkout")
+	target_include_directories(etl PRIVATE "${GL4ES_ROOT}/include")
+	target_link_libraries(etl "${GL4ES_ROOT}/lib/libGL.a")
+	target_compile_definitions(etl PRIVATE USE_GL4ES)
+
+	set_target_properties(etl PROPERTIES SUFFIX ".html")
+	target_link_options(etl PRIVATE
+		"-sFULL_ES2=1"
+		"-sMIN_WEBGL_VERSION=2"
+		"-sMAX_WEBGL_VERSION=2"
+		"-sALLOW_MEMORY_GROWTH=1"
+		"-sINITIAL_MEMORY=512MB"
+		"-sSTACK_SIZE=8MB"
+		"-sEXIT_RUNTIME=0"
+		"-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,FS"
+		"-lidbfs.js"
+	)
+endif()
+
 if(FEATURE_WINDOWS_CONSOLE AND WIN32)
 	set(ETL_COMPILE_DEF "USE_ICON;USE_WINDOWS_CONSOLE")
 else()

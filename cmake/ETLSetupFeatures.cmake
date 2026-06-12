@@ -10,7 +10,7 @@ set(SRC "${PROJECT_SOURCE_DIR}/src")
 #-----------------------------------------------------------------
 if(BUILD_CLIENT)
 
-	if(NOT WIN32 AND NOT APPLE AND NOT ANDROID) # Dependency of GLEW and SDL_syswm.h
+	if(NOT WIN32 AND NOT APPLE AND NOT ANDROID AND NOT EMSCRIPTEN) # Dependency of GLEW and SDL_syswm.h
 		find_package(X11 REQUIRED)
 		target_include_directories(client_libraries INTERFACE ${X11_INCLUDE_DIR})
 	endif()
@@ -42,7 +42,13 @@ if(BUILD_CLIENT)
 	if(FEATURE_RENDERER1 OR FEATURE_RENDERER2 OR FEATURE_RENDERER_VULKAN)
 		# ghost target to link all opengl renderer libraries
 		add_library(opengl_renderer_libs INTERFACE)
-		if(NOT BUNDLED_GLEW)
+		if(EMSCRIPTEN)
+			# GL via gl4es (desktop GL -> GLES2/WebGL2); GLEW is replaced by
+			# renderercommon/tr_gl4es_compat.h
+			set(GL4ES_ROOT "${CMAKE_SOURCE_DIR}/../tools/gl4es" CACHE PATH "Path to gl4es checkout")
+			target_include_directories(opengl_renderer_libs INTERFACE "${GL4ES_ROOT}/include")
+			target_link_libraries(opengl_renderer_libs INTERFACE "${GL4ES_ROOT}/lib/libGL.a")
+		elseif(NOT BUNDLED_GLEW)
 			find_package(GLEW REQUIRED)
 			target_link_libraries(opengl_renderer_libs INTERFACE ${GLEW_LIBRARY})
 			target_include_directories(opengl_renderer_libs INTERFACE ${GLEW_INCLUDE_PATH})

@@ -41,7 +41,9 @@
 #include "../renderercommon/tr_public.h"
 #include "../renderercommon/tr_common.h"
 
-#ifdef BUNDLED_GLEW
+#ifdef __EMSCRIPTEN__
+#include "../renderercommon/tr_gl4es_compat.h"
+#elif defined(BUNDLED_GLEW)
 #include "GL/glew.h"
 #else
 #include <GL/glew.h>
