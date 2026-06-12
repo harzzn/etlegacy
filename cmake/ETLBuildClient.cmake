@@ -68,6 +68,7 @@ if(EMSCRIPTEN)
 		"-sEXIT_RUNTIME=0"
 		"-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,FS"
 		"-lidbfs.js"
+		"-lwebsocket.js"
 	)
 endif()
 

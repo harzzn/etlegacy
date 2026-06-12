@@ -32,6 +32,8 @@ if(UNIX)
 		# no usable tty in the browser; con_tty's stdin polling never returns
 		# SE_NONE and deadlocks Com_Microseconds
 		LIST(APPEND PLATFORM_SRC "src/sys/con_passive.c")
+		# UDP-over-WebSocket tunnel (browsers cannot send raw UDP)
+		LIST(APPEND PLATFORM_SRC "src/sys/net_web_tunnel.c")
 	else()
 		LIST(APPEND PLATFORM_SRC "src/sys/con_tty.c")
 	endif()

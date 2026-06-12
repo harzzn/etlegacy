@@ -885,6 +885,19 @@ void Sys_SendPacket(int length, const void *data, const netadr_t *to)
 	int                     ret = SOCKET_ERROR;
 	struct sockaddr_storage addr;
 
+#ifdef __EMSCRIPTEN__
+	{
+		// browsers can't send UDP: tunnel datagrams through a WebSocket
+		// to a ws<->udp proxy (net_web_tunnel.c)
+		qboolean NET_WebTunnelSend(int length, const void *data, const netadr_t *to);
+
+		if (NET_WebTunnelSend(length, data, to))
+		{
+			return;
+		}
+	}
+#endif
+
 	if (to->type != NA_BROADCAST && to->type != NA_IP
 #ifdef FEATURE_IPV6
 	    && to->type != NA_IP6 && to->type != NA_MULTICAST6
@@ -2139,6 +2152,15 @@ void NET_Sleep(int64_t usec)
 	fd_set         fdset;
 	int            retval;
 	SOCKET         highestfd = INVALID_SOCKET;
+
+#ifdef __EMSCRIPTEN__
+	{
+		// dispatch packets received through the WebSocket tunnel
+		void NET_WebTunnelPump(void);
+
+		NET_WebTunnelPump();
+	}
+#endif
 
 	if (usec < 0)
 	{
