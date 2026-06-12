@@ -47,6 +47,17 @@
 GLAPI void APIENTRY gl4es_glLockArrays(GLint first, GLsizei count);
 GLAPI void APIENTRY gl4es_glUnlockArrays(void);
 
+/* compiled vertex arrays are an optimization hint only; gl4es' emulation of
+ * them misbehaves on the WebGL backend, so make them no-ops */
+static ID_INLINE void etl_glLockArraysNoop(GLint first, GLsizei count)
+{
+	(void)first;
+	(void)count;
+}
+static ID_INLINE void etl_glUnlockArraysNoop(void)
+{
+}
+
 /* --- suffixed entry points -> core gl4es implementations -------------- */
 
 #undef glActiveTextureARB

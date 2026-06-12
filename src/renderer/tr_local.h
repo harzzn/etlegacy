@@ -51,8 +51,16 @@
 
 #include "tr_cvars.h"
 
+#ifdef __EMSCRIPTEN__
+// ushort indices keep gl4es from converting/binding an internal element
+// buffer, which breaks Emscripten's client-side vertex array emulation
+// (same choice as the GLES renderer; SHADER_MAX_VERTEXES 10000 < 65536)
+#define GL_INDEX_TYPE       GL_UNSIGNED_SHORT
+typedef unsigned short glIndex_t;
+#else
 #define GL_INDEX_TYPE       GL_UNSIGNED_INT
 typedef unsigned int glIndex_t;
+#endif
 
 // 14 bits
 // can't be increased without changing bit packing for drawsurfs

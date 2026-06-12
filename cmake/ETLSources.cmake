@@ -28,7 +28,13 @@ if(UNIX)
 	endif(APPLE)
 
 	LIST(APPEND PLATFORM_SRC "src/sys/sys_unix.c")
-	LIST(APPEND PLATFORM_SRC "src/sys/con_tty.c")
+	if(EMSCRIPTEN)
+		# no usable tty in the browser; con_tty's stdin polling never returns
+		# SE_NONE and deadlocks Com_Microseconds
+		LIST(APPEND PLATFORM_SRC "src/sys/con_passive.c")
+	else()
+		LIST(APPEND PLATFORM_SRC "src/sys/con_tty.c")
+	endif()
 elseif(WIN32)
 	LIST(APPEND PLATFORM_SRC "src/sys/sys_win32.c")
 	LIST(APPEND PLATFORM_SRC "src/sys/sys_win32_con.c")

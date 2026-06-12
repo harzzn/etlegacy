@@ -398,7 +398,7 @@ static void DynamicLightSinglePass(void)
 	int      i, l, a, b, c, color, *intColors;
 	vec3_t   origin;
 	byte     *colors;
-	unsigned hitIndexes[SHADER_MAX_INDEXES];
+	glIndex_t hitIndexes[SHADER_MAX_INDEXES];
 	int      numIndexes;
 	float    radius, radiusInverseCubed;
 	float    intensity, remainder, modulate;
@@ -551,7 +551,7 @@ static void DynamicLightPass_altivec(void)
 	vec_t                origin0, origin1, origin2;
 	vec_t                dir0, dir1, dir2;
 	byte                 *colors;
-	unsigned             hitIndexes[SHADER_MAX_INDEXES];
+	glIndex_t            hitIndexes[SHADER_MAX_INDEXES];
 	int                  numIndexes;
 	float                radius, radiusInverseCubed;
 	float                intensity, remainder, modulate;
@@ -728,7 +728,7 @@ static void DynamicLightPass_scalar(void)
 	int      i, l, a, b, c, color, *intColors;
 	vec3_t   origin;
 	byte     *colors;
-	unsigned hitIndexes[SHADER_MAX_INDEXES];
+	glIndex_t hitIndexes[SHADER_MAX_INDEXES];
 	int      numIndexes;
 	float    radius, radiusInverseCubed;
 	float    intensity, remainder, modulate;

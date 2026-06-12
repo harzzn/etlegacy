@@ -1466,9 +1466,10 @@ void RB_SurfaceCMesh(mdcSurface_t *surface)
  */
 void RB_SurfaceFace(srfSurfaceFace_t *surf)
 {
-	int      i;
-	unsigned *indices, *tessIndexes;
-	float    *v;
+	int       i;
+	unsigned  *indices;
+	glIndex_t *tessIndexes;
+	float     *v;
 	float    *normal;
 	int      ndx;
 	int      Bob;
