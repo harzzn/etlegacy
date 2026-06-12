@@ -116,9 +116,17 @@ static void Tunnel_Connect(void)
 
 	if (!net_wsUrl)
 	{
-		// default: same host the page came from, port 27970
+		// default: on HTTPS pages use the page origin at /net (the reverse
+		// proxy terminates TLS and forwards to the ws<->udp proxy, avoiding
+		// mixed-content blocks and nonstandard ports); on plain http (local
+		// dev) talk to the proxy directly on :27970
 		EM_ASM({
-			var url = 'ws://' + (location.hostname || 'localhost') + ':27970/';
+			var url;
+			if (location.protocol === 'https:') {
+				url = 'wss://' + location.host + '/net';
+			} else {
+				url = 'ws://' + (location.hostname || 'localhost') + ':27970/';
+			}
 			stringToUTF8(url, $0, $1);
 		}, defaultUrl, (int)sizeof(defaultUrl));
 		net_wsUrl = Cvar_Get("net_wsUrl", defaultUrl, CVAR_ARCHIVE);
