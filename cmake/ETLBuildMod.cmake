@@ -80,6 +80,7 @@ if(BUILD_SERVER_MOD)
 	add_library(qagame MODULE ${QAGAME_SRC})
 	target_link_libraries(qagame qagame_libraries mod_libraries)
 	etl_enforce_linux_mod_no_undefined(qagame)
+	etl_emscripten_side_module(qagame)
 
 	if(FEATURE_LUASQL AND FEATURE_DBMS)
 		target_compile_definitions(qagame PRIVATE FEATURE_DBMS FEATURE_LUASQL)
@@ -125,6 +126,7 @@ endif()
 #
 if(BUILD_SERVER_MOD)
 	add_library(tvgame MODULE ${TVGAME_SRC})
+	etl_emscripten_side_module(tvgame)
 	target_link_libraries(tvgame tvgame_libraries mod_libraries)
 	etl_enforce_linux_mod_no_undefined(tvgame)
 

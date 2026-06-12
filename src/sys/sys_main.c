@@ -833,6 +833,17 @@ static void *Sys_TryLibraryLoad(const char *base, const char *gamedir, const cha
 	fn = FS_BuildOSPath(base, gamedir, fname);
 	Com_Printf("Sys_LoadDll(%s)... ", fn);
 
+#ifdef __EMSCRIPTEN__
+	// a failed dlopen() poisons Emscripten's loaded-library cache by name:
+	// a later dlopen of the same path "succeeds" but exposes no symbols.
+	// Only attempt to load files that actually exist.
+	if (access(fn, R_OK) != 0)
+	{
+		Com_Printf("failed: file does not exist\n");
+		return NULL;
+	}
+#endif
+
 #ifndef __ANDROID__
 	libHandle = Sys_LoadLibrary(fn);
 #else

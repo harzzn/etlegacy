@@ -24,11 +24,41 @@
 
 #include "g_local.h"
 
-#ifdef FEATURE_DBMS
+#ifndef FEATURE_DBMS
+
+// XP saving needs the sqlite3-backed DBMS; without it provide no-op stubs
+// so the rest of the game code links (callers are gated by the g_xpSaver
+// cvar at runtime, and g_db.c - the only CheckDB caller - is DBMS-only).
+
+int G_XPSaver_CheckDB(char *db_path, int db_mode)
+{
+	(void)db_path;
+	(void)db_mode;
+	return 1;
+}
+
+void G_XPSaver_Load(gclient_t *cl)
+{
+	(void)cl;
+}
+
+void G_XPSaver_Store(gclient_t *cl)
+{
+	(void)cl;
+}
+
+int G_XPSaver_Clear()
+{
+	return 0;
+}
+
+void G_XPSaver_Convert()
+{
+}
+
+#else // FEATURE_DBMS
+
 #include <sqlite3.h>
-#else
-#error Well here we are. Fix this. This whole file and functionality needs to be macroed away.
-#endif
 
 #ifndef _MSC_VER
 #define __FUNCTION__ __func__
@@ -764,3 +794,5 @@ void G_XPImportAll_IntoDatabase()
 	Com_Dealloc(fileList);
 	G_Printf("=== Import Complete ===\n");
 }
+
+#endif // FEATURE_DBMS
